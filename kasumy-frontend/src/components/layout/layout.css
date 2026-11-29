@@ -150,9 +150,10 @@ body {
 }
 
 .app-content {
-    flex: 1;
-    overflow: hidden;
+    padding: 25px 30px;
+    box-sizing: border-box;
     width: 100%;
+    overflow-x: auto;
 }
 
 /* Botón hamburguesa (Oculto en escritorio) */

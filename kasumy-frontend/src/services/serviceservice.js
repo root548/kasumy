@@ -1,18 +1,26 @@
-
-const API_URL = import.meta.env.VITE_API_URL;
+import { apiRequest } from "./apiclient";
 
 export async function obtenerServicios() {
-    const respuesta = await fetch(`${API_URL}/services`);
-
-    if (!respuesta.ok) {
-        throw new Error(`Error al consultar servicios: ${respuesta.status}`);
-    }
-
-    const resultado = await respuesta.json();
+    const resultado = await apiRequest("/services");
     return resultado.data;
 }
 
+export async function crearServicio(data) {
+    return await apiRequest("/services", {
+        method: "POST",
+        body: JSON.stringify(data),
+    });
+}
 
+export async function actualizarServicio(id, data) {
+    return await apiRequest(`/services/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(data),
+    });
+}
 
-
-
+export async function eliminarServicio(id) {
+    return await apiRequest(`/services/${id}`, {
+        method: "DELETE",
+    });
+}

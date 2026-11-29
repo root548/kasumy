@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { obtenerCitas, crearCita } from "../../services/appointmentservice";
+import { useOutletContext } from "react-router-dom";
+import { obtenerCitas, crearCita, cancelarCita, completarCita } from "../../services/appointmentservice";
 import ModalCita from "../../components/modalcita/modalcita"; // <-- Importamos tu modal
 import "./citaspage.css";
 
@@ -11,6 +12,15 @@ export default function CitasPage() {
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
     const [guardando, setGuardando] = useState(false);
     const [mensaje, setMensaje] = useState("");
+
+    const outletContext = useOutletContext();
+    const busqueda = outletContext?.busqueda || "";
+
+    const citasFiltradas = citas.filter((cita) =>
+        (cita.nombre_cliente || "").toLowerCase().includes(busqueda.toLowerCase()) ||
+        (cita.nombre_servicio || "").toLowerCase().includes(busqueda.toLowerCase()) ||
+        (cita.estado || "").toLowerCase().includes(busqueda.toLowerCase())
+    );
 
     async function cargarCitas() {
         try {
@@ -40,6 +50,32 @@ export default function CitasPage() {
             setError(err.message);
         } finally {
             setGuardando(false);
+        }
+    }
+
+    async function handleCompletar(id) {
+        if (!window.confirm("¿Marcar esta cita como completada?")) return;
+        setError("");
+        setMensaje("");
+        try {
+            const res = await completarCita(id);
+            setMensaje(res.message || "Cita marcada como completada");
+            await cargarCitas();
+        } catch (err) {
+            setError(err.message);
+        }
+    }
+
+    async function handleCancelar(id) {
+        if (!window.confirm("¿Seguro que deseas cancelar esta cita?")) return;
+        setError("");
+        setMensaje("");
+        try {
+            const res = await cancelarCita(id);
+            setMensaje(res.message || "Cita cancelada exitosamente");
+            await cargarCitas();
+        } catch (err) {
+            setError(err.message);
         }
     }
 
@@ -79,17 +115,18 @@ export default function CitasPage() {
                             <th style={{ padding: "10px", borderBottom: "2px solid #E91E63" }}>Cliente</th>
                             <th style={{ padding: "10px", borderBottom: "2px solid #E91E63" }}>Servicio</th>
                             <th style={{ padding: "10px", borderBottom: "2px solid #E91E63" }}>Estado</th>
+                            <th style={{ padding: "10px", borderBottom: "2px solid #E91E63" }}>Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {citas.length === 0 ? (
-                            <tr><td colSpan="6" style={{ textAlign: "center", padding: "20px" }}>No hay citas registradas.</td></tr>
+                        {citasFiltradas.length === 0 ? (
+                            <tr><td colSpan="7" style={{ textAlign: "center", padding: "20px" }}>No hay citas registradas.</td></tr>
                         ) : (
-                            citas.map((cita) => (
+                            citasFiltradas.map((cita) => (
                                 <tr key={cita.id_cita} style={{ borderBottom: "1px solid #eee" }}>
                                     <td style={{ padding: "10px" }}>{cita.id_cita}</td>
-                                    <td style={{ padding: "10px" }}>{cita.fecha}</td>
-                                    <td style={{ padding: "10px" }}>{cita.hora}</td>
+                                    <td style={{ padding: "10px" }}>{String(cita.fecha).slice(0, 10)}</td>
+                                    <td style={{ padding: "10px" }}>{String(cita.hora).slice(0, 5)}</td>
                                     <td style={{ padding: "10px" }}>{cita.nombre_cliente}</td>
                                     <td style={{ padding: "10px" }}>{cita.nombre_servicio}</td>
                                     <td style={{ padding: "10px" }}>
@@ -100,6 +137,24 @@ export default function CitasPage() {
                                         }}>
                                             {cita.estado}
                                         </span>
+                                    </td>
+                                    <td style={{ padding: "10px", display: "flex", gap: "6px" }}>
+                                        {cita.estado === "AGENDADA" && (
+                                            <>
+                                                <button
+                                                    onClick={() => handleCompletar(cita.id_cita)}
+                                                    style={{ backgroundColor: "#4CAF50", color: "white", border: "none", padding: "5px 10px", borderRadius: "4px", cursor: "pointer" }}
+                                                >
+                                                    Completar
+                                                </button>
+                                                <button
+                                                    onClick={() => handleCancelar(cita.id_cita)}
+                                                    style={{ backgroundColor: "#F44336", color: "white", border: "none", padding: "5px 10px", borderRadius: "4px", cursor: "pointer" }}
+                                                >
+                                                    Cancelar
+                                                </button>
+                                            </>
+                                        )}
                                     </td>
                                 </tr>
                             ))

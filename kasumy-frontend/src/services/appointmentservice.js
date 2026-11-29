@@ -1,28 +1,25 @@
-const API_URL = import.meta.env.VITE_API_URL;
+import { apiRequest } from "./apiclient";
 
 export async function obtenerCitas() {
-    // Recuerda que en tu Node.js la ruta es /api/citas
-    const respuesta = await fetch(`${API_URL}/citas`);
-
-    if (!respuesta.ok) {
-        throw new Error(`Error al consultar citas: ${respuesta.status}`);
-    }
-
-    const resultado = await respuesta.json();
+    const resultado = await apiRequest("/citas");
     return resultado.data;
 }
 
 export async function crearCita(data) {
-    const respuesta = await fetch(`${API_URL}/citas`, {
+    return await apiRequest("/citas", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
     });
+}
 
-    if (!respuesta.ok) {
-        // Si el backend devuelve un error (ej. especialista ocupado), lo mostramos
-        const errorData = await respuesta.json();
-        throw new Error(errorData.message || "Error al crear la cita");
-    }
-    return await respuesta.json();
+export async function cancelarCita(id) {
+    return await apiRequest(`/citas/${id}/cancelar`, {
+        method: "PATCH",
+    });
+}
+
+export async function completarCita(id) {
+    return await apiRequest(`/specialists/appointments/${id}/complete`, {
+        method: "PATCH",
+    });
 }

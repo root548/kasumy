@@ -1,23 +1,32 @@
+//reportes,jsx
+
 import { useEffect, useState } from "react";
+import { apiRequest } from "../../services/apiClient";
 import "./reportes.css";
 
 export default function ReportesPage() {
     const [stats, setStats] = useState(null);
     const [cargando, setCargando] = useState(true);
+    const [error, setError ] = useState("");
+    
 
     useEffect(() => {
-        const API_URL = import.meta.env.VITE_API_URL;
-
-        fetch(`${API_URL}/reports`)
-            .then(res => res.json())
-            .then(data => {
-                if (data.success) setStats(data.data);
-                setCargando(false);
-            })
-            .catch(err => {
+        async function cargarReportes() {
+            try {
+                const res = await apiRequest("/reports");
+                if (res.success) {
+                    setStats(res.data);
+                } else {
+                    setError(res.message || "No se pudieron cargar los reportes");
+                }
+            } catch (err) {
                 console.error(err);
+                setError("Error al conectar con el servidor de reportes");
+            } finally {
                 setCargando(false);
-            });
+            }
+        }
+        cargarReportes();
     }, []);
 
     if (cargando) return <p style={{ padding: "40px" }}>Calculando estadísticas...</p>;
@@ -27,6 +36,14 @@ export default function ReportesPage() {
             <div style={{ backgroundColor: "#E91E63", color: "white", padding: "15px", borderRadius: "8px", marginBottom: "20px", textAlign: "center" }}>
                 <h2 style={{ margin: 0 }}>📊 Reportes en Tiempo Real</h2>
             </div>
+            {error && (
+                <div style={{ backgroundColor: "#FFEBEE", color: "#C62828", padding: "12px", borderRadius: "8px", marginBottom: "15px" }}>
+                    {error}
+                </div>
+            )}
+
+
+
 
             <p><strong>Datos extraídos directamente de MySQL</strong></p>
 
@@ -38,7 +55,11 @@ export default function ReportesPage() {
                     <div>
                         <p style={{ margin: 0, fontSize: "14px", color: "#666" }}>Ingresos (Completadas)</p>
                         <h3 style={{ margin: 0, fontSize: "24px" }}>${stats?.totalVentas.toLocaleString('es-CO')}</h3>
+                        ${Number(stats?.totalVentas || 0).toLocaleString("es-CO")}
+                    
                     </div>
+
+                
                 </div>
 
                 {/* Total Citas */}

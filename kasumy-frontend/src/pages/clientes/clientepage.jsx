@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
-import { obtenerClientes, crearCliente } from "../../services/clientservice";
+import { useOutletContext } from "react-router-dom";
+import {
+    obtenerClientes,
+    crearCliente,
+    actualizarCliente,
+    eliminarCliente
+} from "../../services/clientservice";
 import ClientForm from "../../components/clientes/clienteform/clientform";
 import "./clientepage.css";
 
@@ -9,13 +15,23 @@ export default function ClientesPage() {
     const [error, setError] = useState("");
 
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
+    const [clienteEditando, setClienteEditando] = useState(null);
     const [guardando, setGuardando] = useState(false);
     const [mensaje, setMensaje] = useState("");
+
+    const outletContext = useOutletContext();
+    const busqueda = outletContext?.busqueda || "";
+
+    const clientesFiltrados = clientes.filter((cliente) =>
+        (cliente.nombre || "").toLowerCase().includes(busqueda.toLowerCase()) ||
+        (cliente.telefono || "").toLowerCase().includes(busqueda.toLowerCase()) ||
+        (cliente.email || "").toLowerCase().includes(busqueda.toLowerCase())
+    );
 
     async function cargarClientes() {
         try {
             const datos = await obtenerClientes();
-            setClientes(datos);
+            setClientes(datos || []);
         } catch (err) {
             setError(err.message);
         } finally {
@@ -27,19 +43,56 @@ export default function ClientesPage() {
         cargarClientes();
     }, []);
 
+    function abrirNuevo() {
+        setClienteEditando(null);
+        setMostrarFormulario(true);
+        setError("");
+        setMensaje("");
+    }
+
+    function abrirEditar(cliente) {
+        setClienteEditando(cliente);
+        setMostrarFormulario(true);
+        setError("");
+        setMensaje("");
+    }
+
+    function cerrarFormulario() {
+        setClienteEditando(null);
+        setMostrarFormulario(false);
+    }
+
     async function handleGuardar(datos) {
         setGuardando(true);
         setError("");
         setMensaje("");
         try {
-            await crearCliente(datos);
-            setMensaje("¡Cliente creado exitosamente!");
-            setMostrarFormulario(false);
+            if (clienteEditando) {
+                await actualizarCliente(clienteEditando.id_cliente, datos);
+                setMensaje("¡Cliente actualizado exitosamente!");
+            } else {
+                await crearCliente(datos);
+                setMensaje("¡Cliente creado exitosamente!");
+            }
+            cerrarFormulario();
             await cargarClientes();
         } catch (err) {
             setError(err.message);
         } finally {
             setGuardando(false);
+        }
+    }
+
+    async function handleEliminar(id, nombre) {
+        if (!window.confirm(`¿Seguro que deseas eliminar al cliente "${nombre}"?`)) return;
+        setError("");
+        setMensaje("");
+        try {
+            await eliminarCliente(id);
+            setMensaje("Cliente eliminado exitosamente.");
+            await cargarClientes();
+        } catch (err) {
+            setError(err.message);
         }
     }
 
@@ -50,7 +103,7 @@ export default function ClientesPage() {
             <div style={{ backgroundColor: "#E91E63", color: "white", padding: "15px", borderRadius: "8px", marginBottom: "20px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <h2 style={{ margin: 0 }}>👤 Gestión de Clientes</h2>
                 <button
-                    onClick={() => setMostrarFormulario(!mostrarFormulario)}
+                    onClick={mostrarFormulario ? cerrarFormulario : abrirNuevo}
                     style={{ backgroundColor: "white", color: "#E91E63", padding: "8px 15px", border: "none", borderRadius: "5px", cursor: "pointer", fontWeight: "bold" }}
                 >
                     {mostrarFormulario ? "Cancelar" : "+ Nuevo Cliente"}
@@ -62,8 +115,9 @@ export default function ClientesPage() {
 
             {mostrarFormulario && (
                 <ClientForm
+                    clienteInicial={clienteEditando}
                     onGuardar={handleGuardar}
-                    onCancelar={() => setMostrarFormulario(false)}
+                    onCancelar={cerrarFormulario}
                     guardando={guardando}
                 />
             )}
@@ -76,18 +130,33 @@ export default function ClientesPage() {
                             <th style={{ padding: "10px", borderBottom: "2px solid #E91E63" }}>Nombre</th>
                             <th style={{ padding: "10px", borderBottom: "2px solid #E91E63" }}>Teléfono</th>
                             <th style={{ padding: "10px", borderBottom: "2px solid #E91E63" }}>Email</th>
+                            <th style={{ padding: "10px", borderBottom: "2px solid #E91E63" }}>Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {clientes.length === 0 ? (
-                            <tr><td colSpan="4" style={{ textAlign: "center", padding: "20px" }}>No hay clientes registrados.</td></tr>
+                        {clientesFiltrados.length === 0 ? (
+                            <tr><td colSpan="5" style={{ textAlign: "center", padding: "20px" }}>No hay clientes registrados.</td></tr>
                         ) : (
-                            clientes.map((cliente) => (
+                            clientesFiltrados.map((cliente) => (
                                 <tr key={cliente.id_cliente} style={{ borderBottom: "1px solid #eee" }}>
                                     <td style={{ padding: "10px" }}>{cliente.id_cliente}</td>
                                     <td style={{ padding: "10px" }}>{cliente.nombre}</td>
                                     <td style={{ padding: "10px" }}>{cliente.telefono || "-"}</td>
                                     <td style={{ padding: "10px" }}>{cliente.email || "-"}</td>
+                                    <td style={{ padding: "10px", display: "flex", gap: "6px" }}>
+                                        <button
+                                            onClick={() => abrirEditar(cliente)}
+                                            style={{ backgroundColor: "#2196F3", color: "white", border: "none", padding: "5px 10px", borderRadius: "4px", cursor: "pointer" }}
+                                        >
+                                            Editar
+                                        </button>
+                                        <button
+                                            onClick={() => handleEliminar(cliente.id_cliente, cliente.nombre)}
+                                            style={{ backgroundColor: "#F44336", color: "white", border: "none", padding: "5px 10px", borderRadius: "4px", cursor: "pointer" }}
+                                        >
+                                            Eliminar
+                                        </button>
+                                    </td>
                                 </tr>
                             ))
                         )}

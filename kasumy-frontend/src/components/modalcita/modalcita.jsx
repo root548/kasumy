@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { apiRequest } from "../../services/apiclient";
 import "./modalcita.css";
 
 export default function ModalCita({ onGuardar, onCancelar, guardando }) {
@@ -16,15 +17,15 @@ export default function ModalCita({ onGuardar, onCancelar, guardando }) {
         observaciones: ""
     });
 
-    const API_URL = import.meta.env.VITE_API_URL;
-
     // Al abrir el modal, cargamos las listas desde el backend
     useEffect(() => {
         async function cargarDatos() {
             try {
-                const resClientes = await fetch(`${API_URL}/clientes`).then(r => r.json());
-                const resEspecialistas = await fetch(`${API_URL}/specialists`).then(r => r.json());
-                const resServicios = await fetch(`${API_URL}/services`).then(r => r.json());
+                const [resClientes, resEspecialistas, resServicios] = await Promise.all([
+                    apiRequest("/clientes"),
+                    apiRequest("/specialists"),
+                    apiRequest("/services"),
+                ]);
 
                 // Validamos si la respuesta viene en .data o directo
                 setClientes(resClientes.data || resClientes);

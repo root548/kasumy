@@ -7,11 +7,15 @@ import UsuariosPage from "./pages/usuarios/usuarios";
 import CitasPage from "./pages/citas/citaspage";
 import ClientesPage from "./pages/clientes/clientepage";
 import ReportesPage from "./pages/reportes/reportes";
-import ProtectedRoute from "./components/ProtectedRoute/ProtectedRoute";
-import Layout from "./components/Layout/Layout";
+import EspecialistasPage from "./pages/especialistas/especialistas";
+import ProtectedRoute from "./components/protectedroute/protectedroute";
+import Layout from "./components/layout/layout";
+import CursorTrail from "./components/cursortrail/cursortrail";
 
 function App() {
   return (
+    <>
+      <CursorTrail />
     <Routes>
       {/* 1. RUTAS PÚBLICAS (Bienvenida primero) */}
       <Route path="/bienvenida" element={<WelcomePage />} />
@@ -24,6 +28,7 @@ function App() {
           <Route path="/servicios" element={<ServiciosPage />} />
           <Route path="/usuarios" element={<UsuariosPage />} />
           <Route path="/clientes" element={<ClientesPage />} />
+          <Route path="/especialistas" element={<EspecialistasPage />} />
           <Route path="/reportes" element={<ReportesPage />} />
           <Route path="/citas" element={<CitasPage />} />
         </Route>
@@ -31,7 +36,11 @@ function App() {
 
       {/* 3. REDIRECCIÓN: Si entran a la raíz (/), van a bienvenida */}
       <Route path="*" element={<Navigate to="/bienvenida" replace />} />
+     
+    
+    
     </Routes>
+    </>
   );
 }
 

@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+# Variables de entorno  se agrega lo siguiente para que en github no se suban estos arcivos 
+# El ! hace una excepción para que .env.example sí pueda subirse a GitHub).
+
+.env
+.env.*
+!.env.example

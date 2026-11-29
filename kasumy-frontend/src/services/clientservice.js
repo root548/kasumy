@@ -1,26 +1,26 @@
-const API_URL = import.meta.env.VITE_API_URL;
+import { apiRequest } from "./apiclient";
 
 export async function obtenerClientes() {
-    // La ruta en tu backend Node es /api/clientes
-    const respuesta = await fetch(`${API_URL}/clientes`);
-
-    if (!respuesta.ok) {
-        throw new Error(`Error al consultar clientes: ${respuesta.status}`);
-    }
-
-    const resultado = await respuesta.json();
+    const resultado = await apiRequest("/clientes");
     return resultado.data;
 }
 
 export async function crearCliente(data) {
-    const respuesta = await fetch(`${API_URL}/clientes`, {
+    return await apiRequest("/clientes", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
     });
+}
 
-    if (!respuesta.ok) {
-        throw new Error(`Error al crear cliente: ${respuesta.status}`);
-    }
-    return await respuesta.json();
+export async function actualizarCliente(id, data) {
+    return await apiRequest(`/clientes/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(data),
+    });
+}
+
+export async function eliminarCliente(id) {
+    return await apiRequest(`/clientes/${id}`, {
+        method: "DELETE",
+    });
 }

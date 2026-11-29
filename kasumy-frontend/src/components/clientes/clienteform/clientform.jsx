@@ -1,13 +1,31 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "./clientform.css";
 
-export default function ClientForm({ onGuardar, onCancelar, guardando }) {
+export default function ClientForm({ clienteInicial, onGuardar, onCancelar, guardando }) {
     const [form, setForm] = useState({
         nombre: "",
         telefono: "",
         email: "",
         direccion: ""
     });
+
+    useEffect(() => {
+        if (clienteInicial) {
+            setForm({
+                nombre: clienteInicial.nombre || "",
+                telefono: clienteInicial.telefono || "",
+                email: clienteInicial.email || "",
+                direccion: clienteInicial.direccion || ""
+            });
+        } else {
+            setForm({
+                nombre: "",
+                telefono: "",
+                email: "",
+                direccion: ""
+            });
+        }
+    }, [clienteInicial]);
 
     function handleChange(e) {
         setForm({ ...form, [e.target.name]: e.target.value });
@@ -25,7 +43,7 @@ export default function ClientForm({ onGuardar, onCancelar, guardando }) {
 
     return (
         <form className="client-form" onSubmit={handleSubmit}>
-            <h3>Registrar Nuevo Cliente</h3>
+            <h3>{clienteInicial ? "Editar Cliente" : "Registrar Nuevo Cliente"}</h3>
 
             <label>Nombre completo
                 <input name="nombre" required value={form.nombre} onChange={handleChange} />
@@ -45,7 +63,7 @@ export default function ClientForm({ onGuardar, onCancelar, guardando }) {
 
             <div className="form-buttons">
                 <button type="submit" disabled={guardando} className="btn-guardar">
-                    {guardando ? "Guardando..." : "Guardar Cliente"}
+                    {guardando ? "Guardando..." : (clienteInicial ? "Actualizar Cliente" : "Guardar Cliente")}
                 </button>
                 <button type="button" onClick={onCancelar} className="btn-cancelar">
                     Cancelar
@@ -53,4 +71,4 @@ export default function ClientForm({ onGuardar, onCancelar, guardando }) {
             </div>
         </form>
     );
-}
+} 
