@@ -1,13 +1,14 @@
 const express = require('express');
 const router = express.Router();
 const serviceController = require('./service.controller');
+const authenticate  = require('../../middlewares/auth.middleware');
 
-// URL Base: /api/services (o /api/servicios, como prefieras en app.js)
+// URL Base: /api/services (o /api/servicios)
 
-router.post('/', serviceController.createService);
-router.get('/', serviceController.getAllServices);
-router.get('/:id', serviceController.getServiceById);
-router.put('/:id', serviceController.updateService);
-router.delete('/:id', serviceController.deleteService);
+router.post('/', authenticate, serviceController.createService);
+router.get('/', authenticate, serviceController.getAllServices);
+router.get('/:id', authenticate, serviceController.getServiceById);
+router.put('/:id', authenticate, serviceController.updateService);
+router.delete('/:id', authenticate, serviceController.deleteService);
 
 module.exports = router;

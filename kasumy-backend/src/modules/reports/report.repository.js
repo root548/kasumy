@@ -1,3 +1,5 @@
+//report,repositor,js
+
 const pool = require('../../config/database');
 
 // Función para la página de Reportes (Ventas y Top Servicio)

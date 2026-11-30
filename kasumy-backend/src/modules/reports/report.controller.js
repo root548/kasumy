@@ -1,3 +1,5 @@
+//report,controller,js
+
 const reportRepository = require('./report.repository');
 
 const getDashboardStats = async (req, res) => {

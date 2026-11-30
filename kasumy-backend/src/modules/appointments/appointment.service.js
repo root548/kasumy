@@ -6,13 +6,15 @@ const appointmentRepository = require('./appointment.repository');
 const createAppointment = async (data) => {
     const { fecha, hora, id_especialista } = data;
 
-    // REGLA 1: No permitir fechas en el pasado
+    // REGLA 1: No permitir fechas en el pasado (comparación en hora local)
     const hoy = new Date();
-    hoy.setHours(0, 0, 0, 0); // Resetear horas para comparar solo fechas
-    const fechaCita = new Date(fecha);
+    hoy.setHours(0, 0, 0, 0);
+    const fechaCita = new Date(`${fecha}T00:00:00`);
 
     if (fechaCita < hoy) {
-        throw new Error('No se pueden agendar citas en fechas pasadas.');
+        const error = new Error('No se pueden agendar citas en fechas pasadas.');
+        error.statusCode = 400;
+        throw error;
     }
 
     // REGLA 2: Verificar disponibilidad del especialista
@@ -56,17 +58,24 @@ const cancelAppointment = async (id) => {
     const appointment = await getAppointmentById(id);
 
     if (appointment.estado === 'CANCELADA') {
-        throw new Error('La cita ya está cancelada.');
+        const error = new Error('La cita ya está cancelada.');
+        error.statusCode = 400;
+        throw error;
     }
 
     // REGLA 3: Cancelación con 24 horas de anticipación
-    const fechaHoraCita = new Date(`${appointment.fecha}T${appointment.hora}`);
+    const fechaStr = appointment.fecha instanceof Date
+        ? appointment.fecha.toISOString().slice(0, 10)
+        : String(appointment.fecha).slice(0, 10);
+    const fechaHoraCita = new Date(`${fechaStr}T${appointment.hora}`);
     const ahora = new Date();
 
     const diferenciaHoras = (fechaHoraCita - ahora) / (1000 * 60 * 60);
 
     if (diferenciaHoras < 24) {
-        throw new Error('Las citas solo pueden cancelarse con al menos 24 horas de anticipación.');
+        const error = new Error('Las citas solo pueden cancelarse con al menos 24 horas de anticipación.');
+        error.statusCode = 400;
+        throw error;
     }
 
     await appointmentRepository.updateStatus(id, 'CANCELADA');
